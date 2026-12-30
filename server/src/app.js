@@ -8,6 +8,7 @@ import { loadUser } from './middleware/auth.js';
 import { apiLimit } from './middleware/rateLimit.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import authRoutes from './routes/auth.js';
+import facilityRoutes from './routes/facilities.js';
 
 export function createApp() {
   const app = express();
@@ -22,6 +23,7 @@ export function createApp() {
 
   app.use('/api', apiLimit, express.json({ limit: '20kb' }), cookieParser(), loadUser);
   app.use('/api/auth', authRoutes);
+  app.use('/api', facilityRoutes);
   app.use('/api', notFound);
 
   // In production the same server also sends the built React app.
