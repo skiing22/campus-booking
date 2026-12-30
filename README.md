@@ -29,6 +29,7 @@ A test sends 50 overlapping requests at once and checks that exactly one is save
 
 - Student: see busy times, request a booking, follow its status, cancel it
 - Admin: approve or reject requests, add and edit the facilities they manage
+- Emails for new requests, approvals, rejections and cancellations
 - Calendar for all facilities that shows busy times but not who booked them
 - One-click demo login for both roles
 - Works on phones
@@ -43,6 +44,7 @@ flowchart LR
   B --> C[Zod checks input]
   C --> D[Booking service: rules]
   D --> E[(MongoDB: unique slot index)]
+  D -.->|in the background| F[Brevo email API]
 ```
 
 | Part | Tools |
@@ -56,7 +58,21 @@ Security choices:
 - The login token is in an `httpOnly` cookie, so page scripts cannot read it.
 - Sign-up always creates a normal user. A `role` sent by the client is ignored.
 - Admins can only decide on facilities they manage. The server checks this, not only the screen.
+- Booking emails go only to people who confirmed their address, and text typed by users is escaped.
 - Login, sign-up and booking requests are rate limited.
+
+## Emails
+
+| When | Who gets it |
+| --- | --- |
+| Sign up | New user, with a link to confirm the address |
+| New request | Manager of the facility |
+| Approved, rejected or confirmed at once | Requester |
+| Cancelled | Manager of the facility |
+
+Emails are sent after the booking is saved and in the background, so a slow or broken email service never blocks a booking. They go through the Brevo web API because many free hosts block the normal email (SMTP) ports.
+
+Without a `BREVO_API_KEY`, emails are printed in the terminal, so you can try the whole flow on your computer.
 
 ## Run it on your computer
 
@@ -84,7 +100,7 @@ Open http://localhost:3000 and use a demo button.
 - Bookings start and end on the hour or half hour.
 - All times are India time.
 - A pending request holds its slot until an admin answers. There is no limit on open requests per user yet.
-- No email messages yet. Users see decisions in the app.
+- An email that fails is logged, not sent again. The app always shows the latest status.
 
 ## Credits
 

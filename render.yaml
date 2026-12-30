@@ -17,3 +17,7 @@ services:
         generateValue: true
       - key: MONGODB_URI
         sync: false # Render asks for it; paste the MongoDB Atlas string
+      - key: BREVO_API_KEY
+        sync: false # An API key from Brevo (starts with xkeysib-)
+      - key: EMAIL_FROM
+        sync: false # The sender address you verified in Brevo
