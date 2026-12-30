@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-background: #ffffff;
+  --color-page: #f9fafb;
+  --color-foreground: oklch(0.145 0 0);
+  --color-primary: #030213;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: oklch(0.95 0.0058 264.53);
+  --color-muted: #ececf0;
+  --color-muted-foreground: #62626f;
+  --color-accent: #e9ebef;
+  --color-destructive: #d4183d;
+  --color-border: rgb(0 0 0 / 0.1);
+  --color-field: #f3f3f5;
+  --color-ring: oklch(0.55 0 0);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-foreground);
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--color-ring) 55%, transparent);
+    outline-offset: 1px;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

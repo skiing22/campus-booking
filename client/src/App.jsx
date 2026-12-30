@@ -1,0 +1,38 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { Layout } from './components/Layout.jsx';
+import { Button, Loading } from './components/ui.jsx';
+import { useAuth } from './lib/AuthContext.jsx';
+import Login from './pages/Login.jsx';
+import Register from './pages/Register.jsx';
+
+
+export default function App() {
+  const { user, isLoading, error, retry } = useAuth();
+
+  if (isLoading) return <Loading label="Opening" />;
+  if (error) {
+    return (
+      <main role="alert" className="flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center">
+        <p>{error.message}</p>
+        <Button onClick={() => retry()}>Try again</Button>
+      </main>
+    );
+  }
+  if (!user) {
+    return (
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    );
+  }
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={null} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}
