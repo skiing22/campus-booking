@@ -57,6 +57,12 @@ describe('decisions', () => {
     expect(res.body.bookings).toHaveLength(0);
   });
 
+  it('does not reveal the email address of the requester', async () => {
+    const res = await admin.agent.get('/api/admin/bookings').expect(200);
+    expect(res.body.bookings).toHaveLength(1);
+    expect(JSON.stringify(res.body)).not.toContain(student.email);
+  });
+
   it('counts requests for the dashboard', async () => {
     const res = await admin.agent.get('/api/admin/summary').expect(200);
     expect(res.body).toEqual({ facilities: 1, pending: 1, approved: 0, rejected: 0 });
