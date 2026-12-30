@@ -10,6 +10,8 @@ const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage.jsx'));
 const Book = lazy(() => import('./pages/Book.jsx'));
 const MyBookings = lazy(() => import('./pages/MyBookings.jsx'));
+const Approvals = lazy(() => import('./pages/Approvals.jsx'));
+const Manage = lazy(() => import('./pages/Manage.jsx'));
 
 export default function App() {
   const { user, isLoading, error, retry } = useAuth();
@@ -32,6 +34,8 @@ export default function App() {
       </Routes>
     );
   }
+  // Hiding admin pages here is only for a clean menu. The server checks every request.
+  const isAdmin = user.role === 'admin';
   return (
     <Routes>
       <Route element={<Layout />}>
@@ -39,6 +43,8 @@ export default function App() {
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="book" element={<Book />} />
         <Route path="my-bookings" element={<MyBookings />} />
+        {isAdmin && <Route path="approvals" element={<Approvals />} />}
+        {isAdmin && <Route path="manage" element={<Manage />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
