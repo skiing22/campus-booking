@@ -8,6 +8,8 @@ import Register from './pages/Register.jsx';
 
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage.jsx'));
+const Book = lazy(() => import('./pages/Book.jsx'));
+const MyBookings = lazy(() => import('./pages/MyBookings.jsx'));
 
 export default function App() {
   const { user, isLoading, error, retry } = useAuth();
@@ -35,6 +37,8 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
         <Route path="calendar" element={<CalendarPage />} />
+        <Route path="book" element={<Book />} />
+        <Route path="my-bookings" element={<MyBookings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
