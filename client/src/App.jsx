@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout.jsx';
 import { Button, Loading } from './components/ui.jsx';
@@ -5,6 +6,8 @@ import { useAuth } from './lib/AuthContext.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const CalendarPage = lazy(() => import('./pages/CalendarPage.jsx'));
 
 export default function App() {
   const { user, isLoading, error, retry } = useAuth();
@@ -30,7 +33,8 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={null} />
+        <Route index element={<Dashboard />} />
+        <Route path="calendar" element={<CalendarPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
