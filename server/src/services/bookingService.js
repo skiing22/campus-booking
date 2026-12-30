@@ -1,5 +1,6 @@
 import { Booking } from '../models/Booking.js';
 import { Facility } from '../models/Facility.js';
+import { notifyBooked, notifyCancelled, notifyDecision } from '../email/notify.js';
 import { AppError } from '../utils/AppError.js';
 import { addDays, buildSlots, toDate, toDay } from '../utils/slots.js';
 
@@ -47,7 +48,7 @@ export async function createBooking(user, input) {
   try {
     // There is no "is it free?" check first. Two requests could both pass such a
     // check before either one saves. We just save, and the unique index decides.
-    return await Booking.create({
+    const booking = await Booking.create({
       facility: facility.id,
       user: user.id,
       start,
@@ -60,6 +61,9 @@ export async function createBooking(user, input) {
       equipment: input.equipment,
       notes: input.notes,
     });
+    // Not awaited: a slow email service must not slow down booking.
+    notifyBooked(booking);
+    return booking;
   } catch (err) {
     if (err.code === 11000) {
       throw new AppError(409, 'SLOT_TAKEN', 'This time was just taken. Please pick another.');
@@ -83,7 +87,10 @@ export async function cancelBooking(user, bookingId) {
     { status: 'cancelled', active: false },
     { returnDocument: 'after' },
   );
-  if (booking) return booking;
+  if (booking) {
+    notifyCancelled(booking);
+    return booking;
+  }
 
   const exists = await Booking.exists({ _id: bookingId, user: user.id });
   if (!exists) throw new AppError(404, 'NOT_FOUND', 'Booking not found');
@@ -101,7 +108,8 @@ export async function listForAdmin(admin, status) {
     ...(status === 'pending' ? stillWaiting() : { status }),
   })
     .populate('facility', 'name building room type')
-    .populate('user', 'name email department')
+    // No email address here: in the public demo, anyone can open the admin pages.
+    .populate('user', 'name department')
     .sort(status === 'pending' ? { start: 1 } : { start: -1 })
     .limit(100)
     .lean();
@@ -132,7 +140,10 @@ export async function decideBooking(admin, bookingId, decision, note) {
     },
     { returnDocument: 'after' },
   );
-  if (booking) return booking;
+  if (booking) {
+    notifyDecision(booking);
+    return booking;
+  }
 
   const exists = await Booking.exists({ _id: bookingId, facility });
   if (!exists) throw new AppError(404, 'NOT_FOUND', 'Booking not found');

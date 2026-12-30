@@ -21,4 +21,5 @@ export const apiLimit = limiter(600);
 export const loginLimit = limiter(10, { skipSuccessfulRequests: true });
 export const registerLimit = limiter(10);
 export const demoLimit = limiter(40);
+export const resendLimit = limiter(3);
 export const writeLimit = limiter(80);

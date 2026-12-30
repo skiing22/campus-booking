@@ -28,6 +28,18 @@ export function toDay(date) {
   return new Date(date.getTime() + 330 * 60 * 1000).toISOString().slice(0, 10);
 }
 
+const dayText = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+});
+const timeText = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+
+/** 'Mon, 1 Feb, 2027, 09:00-11:00' in India time */
+export function formatRange(start, end) {
+  return `${dayText.format(start)}, ${timeText.format(start)}\u2013${timeText.format(end)}`;
+}
+
 export function addDays(day, count) {
   const date = new Date(`${day}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + count);

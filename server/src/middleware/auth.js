@@ -1,7 +1,7 @@
-import jwt from 'jsonwebtoken';
 import { config } from '../config.js';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
+import { signToken, readToken } from '../utils/tokens.js';
 
 const COOKIE = 'session';
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
@@ -14,8 +14,7 @@ const cookieOptions = {
 };
 
 export function startSession(res, user) {
-  const token = jwt.sign({ sub: user.id }, config.jwtSecret, { expiresIn: '1d' });
-  res.cookie(COOKIE, token, { ...cookieOptions, maxAge: ONE_DAY_MS });
+  res.cookie(COOKIE, signToken('session', user.id), { ...cookieOptions, maxAge: ONE_DAY_MS });
 }
 
 export function endSession(res) {
@@ -26,16 +25,8 @@ export function endSession(res) {
  *  so a disabled account or a changed role takes effect at once. */
 export async function loadUser(req, res, next) {
   req.user = null;
-  const token = req.cookies[COOKIE];
-  if (token) {
-    let payload = null;
-    try {
-      payload = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
-    } catch {
-      // Expired or changed token: treat as logged out
-    }
-    if (payload) req.user = await User.findOne({ _id: payload.sub, isActive: true });
-  }
+  const payload = readToken('session', req.cookies[COOKIE]);
+  if (payload) req.user = await User.findOne({ _id: payload.sub, isActive: true });
   next();
 }
 

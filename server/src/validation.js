@@ -33,6 +33,8 @@ export const loginBody = z.object({
   password: z.string().max(200),
 });
 
+export const verifyEmailBody = z.object({ token: z.string().min(1).max(1000) });
+
 export const demoBody = z.object({ role: z.enum(['requester', 'admin']) });
 
 const facilityFields = z.object({
