@@ -1,0 +1,19 @@
+# Lets Render create the free web service from this repo (New > Blueprint).
+services:
+  - type: web
+    name: campus-booking
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false # Render asks for it; paste the MongoDB Atlas string
