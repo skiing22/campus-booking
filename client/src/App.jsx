@@ -1,4 +1,4 @@
-import { lazy } from 'react';
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout.jsx';
 import { Button, Loading } from './components/ui.jsx';
@@ -6,6 +6,7 @@ import { useAuth } from './lib/AuthContext.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail.jsx'));
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage.jsx'));
 const Book = lazy(() => import('./pages/Book.jsx'));
@@ -25,11 +26,18 @@ export default function App() {
       </main>
     );
   }
+  // The email link must work both before and after logging in.
+  const verifyEmail = (
+    <Suspense fallback={<Loading />}>
+      <VerifyEmail />
+    </Suspense>
+  );
   if (!user) {
     return (
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/verify-email" element={verifyEmail} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     );
@@ -38,6 +46,7 @@ export default function App() {
   const isAdmin = user.role === 'admin';
   return (
     <Routes>
+      <Route path="/verify-email" element={verifyEmail} />
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
         <Route path="calendar" element={<CalendarPage />} />

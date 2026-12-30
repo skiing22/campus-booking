@@ -1,7 +1,8 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BarChart3, Building2, Calendar, CheckSquare, List, LogOut, Plus } from 'lucide-react';
+import { BarChart3, Building2, Calendar, CheckSquare, List, LogOut, Mail, Plus } from 'lucide-react';
 import { toast } from 'sonner';
+import { api } from '../lib/api.js';
 import { useAuth } from '../lib/AuthContext.jsx';
 import { Badge, Button, buttonStyle, Loading } from './ui.jsx';
 
@@ -73,14 +74,41 @@ export function Layout() {
       <main className="mx-auto max-w-6xl px-4 py-6 md:px-6">
         {demoMode && (
           <p className="mb-6 rounded-lg border bg-secondary px-4 py-2.5 text-sm">
-            This is a shared demo. Everything you add is deleted when the demo resets, so please do
-            not enter real details.
+            This is a shared demo. Other visitors can see your name and bookings, and everything is
+            deleted when it resets. To try the emails, sign up with your own address.
           </p>
         )}
+        {user.needsEmailConfirm && <ConfirmEmail email={user.email} />}
         <Suspense fallback={<Loading />}>
           <Outlet />
         </Suspense>
       </main>
+    </div>
+  );
+}
+
+function ConfirmEmail({ email }) {
+  const [isSent, setIsSent] = useState(false);
+  const resend = async () => {
+    setIsSent(true);
+    try {
+      await api.post('/auth/resend-verification');
+      toast.success('A new link is on its way.');
+    } catch (error) {
+      setIsSent(false);
+      toast.error(error.message);
+    }
+  };
+  return (
+    <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-yellow-50 px-4 py-3 text-sm sm:flex-row sm:items-center">
+      <Mail className="hidden size-5 shrink-0 sm:block" />
+      <p className="min-w-0 flex-1 break-words">
+        Open the link we sent to <span className="font-medium">{email}</span> to get booking updates by
+        email. Check your spam folder too.
+      </p>
+      <Button variant="outline" size="sm" disabled={isSent} onClick={resend}>
+        Send again
+      </Button>
     </div>
   );
 }
