@@ -10,6 +10,7 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import authRoutes from './routes/auth.js';
 import facilityRoutes from './routes/facilities.js';
 import bookingRoutes from './routes/bookings.js';
+import adminRoutes from './routes/admin.js';
 
 export function createApp() {
   const app = express();
@@ -25,6 +26,7 @@ export function createApp() {
   app.use('/api', apiLimit, express.json({ limit: '20kb' }), cookieParser(), loadUser);
   app.use('/api/auth', authRoutes);
   app.use('/api/bookings', bookingRoutes);
+  app.use('/api/admin', adminRoutes);
   app.use('/api', facilityRoutes);
   app.use('/api', notFound);
 
