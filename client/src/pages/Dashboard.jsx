@@ -3,7 +3,7 @@ import { Building2, CalendarDays, CheckCircle, Clock, XCircle } from 'lucide-rea
 import { BookingInfo } from '../components/BookingInfo.jsx';
 import { buttonStyle, Card, Empty, Loaded } from '../components/ui.jsx';
 import { useAuth } from '../lib/AuthContext.jsx';
-import { statusOf } from '../lib/labels.js';
+import { isAdmin, isSuperAdmin, statusOf } from '../lib/labels.js';
 import { useAdminBookings, useFacilities, useMyBookings, useSummary } from '../lib/queries.js';
 
 function Stats({ items }) {
@@ -114,11 +114,12 @@ function RequesterDashboard() {
 }
 
 export default function Dashboard() {
-  const isAdmin = useAuth().user.role === 'admin';
+  const { user } = useAuth();
+  const title = isSuperAdmin(user) ? 'Super Admin Dashboard' : 'Admin Dashboard';
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl">{isAdmin ? 'Admin Dashboard' : 'Dashboard'}</h1>
-      {isAdmin ? <AdminDashboard /> : <RequesterDashboard />}
+      <h1 className="text-2xl">{isAdmin(user) ? title : 'Dashboard'}</h1>
+      {isAdmin(user) ? <AdminDashboard /> : <RequesterDashboard />}
     </div>
   );
 }

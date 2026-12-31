@@ -1,9 +1,10 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BarChart3, Building2, Calendar, CheckSquare, List, LogOut, Mail, Plus } from 'lucide-react';
+import { BarChart3, Building2, Calendar, CheckSquare, List, LogOut, Mail, Plus, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../lib/api.js';
 import { useAuth } from '../lib/AuthContext.jsx';
+import { isAdmin, isSuperAdmin, ROLES } from '../lib/labels.js';
 import { Badge, Button, buttonStyle, Loading } from './ui.jsx';
 
 const LINKS = [
@@ -16,11 +17,15 @@ const ADMIN_LINKS = [
   { to: '/approvals', label: 'Approvals', icon: CheckSquare },
   { to: '/manage', label: 'Manage Facilities', icon: Building2 },
 ];
+const SUPER_LINKS = [{ to: '/users', label: 'Users', icon: Users }];
 
 export function Layout() {
   const { user, demoMode, logout } = useAuth();
-  const isAdmin = user.role === 'admin';
-  const links = isAdmin ? [...LINKS, ...ADMIN_LINKS] : LINKS;
+  const links = [
+    ...LINKS,
+    ...(isAdmin(user) ? ADMIN_LINKS : []),
+    ...(isSuperAdmin(user) ? SUPER_LINKS : []),
+  ];
 
   // On a phone the menu scrolls sideways, so bring the current page into view.
   const nav = useRef(null);
@@ -41,7 +46,7 @@ export function Layout() {
           </span>
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <span className="hidden text-sm text-muted-foreground md:inline">{user.name}</span>
-            <Badge variant={isAdmin ? 'default' : 'secondary'}>{isAdmin ? 'Admin' : 'Requester'}</Badge>
+            <Badge variant={isAdmin(user) ? 'default' : 'secondary'}>{ROLES[user.role]}</Badge>
             <Button
               variant="ghost"
               size="icon"

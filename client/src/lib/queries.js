@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { api } from './api.js';
 
@@ -39,6 +39,14 @@ export const useManagedFacilities = () =>
     queryKey: ['facilities', 'managed'],
     queryFn: () => api.get('/admin/facilities'),
     select: (data) => data.facilities,
+  });
+
+export const useUsers = (search = '') =>
+  useQuery({
+    queryKey: ['users', search],
+    queryFn: () => api.get(`/super/users?search=${encodeURIComponent(search)}`),
+    select: (data) => data.users,
+    placeholderData: keepPreviousData,
   });
 
 /** Runs a change, then reloads whatever it may have changed on screen. */

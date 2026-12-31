@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, User } from 'lucide-react';
+import { Crown, ShieldCheck, User } from 'lucide-react';
 import { AuthCard } from '../components/AuthCard.jsx';
 import { Button, Field, Input } from '../components/ui.jsx';
 import { useAuth } from '../lib/AuthContext.jsx';
@@ -45,6 +45,14 @@ export default function Login() {
               onClick={() => attempt(() => enterDemo({ role: 'admin' }))}
             >
               <ShieldCheck /> Try as admin
+            </Button>
+            <Button
+              variant="outline"
+              className="sm:col-span-2"
+              disabled={isBusy}
+              onClick={() => attempt(() => enterDemo({ role: 'superadmin' }))}
+            >
+              <Crown /> Try as super admin
             </Button>
           </div>
           <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">

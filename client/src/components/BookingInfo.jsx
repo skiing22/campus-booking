@@ -57,6 +57,9 @@ export function BookingInfo({ booking, children }) {
           <span className="font-medium">Admin’s reply:</span> {booking.decisionNote}
         </p>
       )}
+      {booking.decidedBy?.name && (
+        <p className="text-sm text-muted-foreground">Decided by {booking.decidedBy.name}</p>
+      )}
       {children}
     </li>
   );

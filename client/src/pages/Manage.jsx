@@ -1,17 +1,20 @@
 import { useState } from 'react';
-import { Building2, Pencil, Plus } from 'lucide-react';
+import { Building2, Pencil, Plus, Users } from 'lucide-react';
 import { Badge, Button, Card, Dialog, Empty, Field, Input, Loaded, Select, Textarea } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
 import { halfHours } from '../lib/dates.js';
-import { FACILITY_TYPES, placeOf } from '../lib/labels.js';
-import { useChange, useManagedFacilities } from '../lib/queries.js';
+import { FACILITY_TYPES, isAdmin, isSuperAdmin, placeOf, ROLES } from '../lib/labels.js';
+import { useAuth } from '../lib/AuthContext.jsx';
+import { useChange, useManagedFacilities, useUsers } from '../lib/queries.js';
 
 const TIMES = [...halfHours('00:00', '23:30'), '23:30'];
 const toList = (text) => [...new Set(text.split(',').map((item) => item.trim()).filter(Boolean))];
 
 export default function Manage() {
   const query = useManagedFacilities();
+  const { user } = useAuth();
   const [editing, setEditing] = useState(null); // a facility, or {} for a new one
+  const [assigning, setAssigning] = useState(null);
 
   return (
     <div className="space-y-6">
@@ -45,6 +48,22 @@ export default function Manage() {
                   <p className="text-sm">
                     Up to {facility.capacity} people · {facility.opensAt}–{facility.closesAt}
                   </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <p className="min-w-0 break-words">
+                      <span className="text-muted-foreground">Admins:</span>{' '}
+                      {facility.managers.map((manager) => manager.name).join(', ')}
+                    </p>
+                    {isSuperAdmin(user) && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        aria-label={`Change admins of ${facility.name}`}
+                        onClick={() => setAssigning(facility)}
+                      >
+                        <Users /> Change
+                      </Button>
+                    )}
+                  </div>
                   <div className="mt-auto flex flex-wrap gap-1.5">
                     <Badge>{FACILITY_TYPES[facility.type]}</Badge>
                     {!facility.requiresApproval && <Badge variant="secondary">No approval needed</Badge>}
@@ -63,6 +82,7 @@ export default function Manage() {
         }
       </Loaded>
 
+      {assigning && <ManagersForm facility={assigning} onClose={() => setAssigning(null)} />}
       {editing && <FacilityForm facility={editing} onClose={() => setEditing(null)} />}
     </div>
   );
@@ -157,6 +177,61 @@ function FacilityForm({ facility, onClose }) {
           </Button>
         </div>
       </form>
+    </Dialog>
+  );
+}
+
+function ManagersForm({ facility, onClose }) {
+  const users = useUsers();
+  const [chosen, setChosen] = useState(facility.managers.map((manager) => manager._id));
+  const save = useChange(
+    () => api.put(`/super/facilities/${facility._id}/managers`, { managers: chosen }),
+    'Admins updated.',
+  );
+  const toggle = (id) =>
+    setChosen(chosen.includes(id) ? chosen.filter((item) => item !== id) : [...chosen, id]);
+
+  return (
+    <Dialog
+      title={`Admins of ${facility.name}`}
+      description="Any one of them can approve or reject a request."
+      onClose={onClose}
+    >
+      <Loaded query={users}>
+        {(list) => (
+          <div>
+            {list
+              .filter((person) => isAdmin(person) && person.isActive)
+              .map((person) => (
+                <label key={person.id} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-primary"
+                    checked={chosen.includes(person.id)}
+                    onChange={() => toggle(person.id)}
+                  />
+                  <span>
+                    {person.name} <span className="text-muted-foreground">({ROLES[person.role]})</span>
+                  </span>
+                </label>
+              ))}
+          </div>
+        )}
+      </Loaded>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Someone missing? Make them an admin on the Users page first.
+      </p>
+      <div className="mt-5 flex justify-end gap-2">
+        <Button variant="outline" onClick={onClose}>
+          Go back
+        </Button>
+        <Button
+          disabled={chosen.length === 0 || save.isPending}
+          onClick={() => save.mutate(undefined, { onSuccess: onClose })}
+        >
+          {save.isPending ? 'Saving…' : 'Save'}
+        </Button>
+      </div>
     </Dialog>
   );
 }

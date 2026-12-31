@@ -25,3 +25,9 @@ export const statusOf = (booking) =>
   booking.status === 'pending' && new Date(booking.start) <= new Date()
     ? 'expired'
     : booking.status;
+
+export const ROLES = { requester: 'Requester', admin: 'Admin', superadmin: 'Super Admin' };
+
+/** True for both kinds of admin. */
+export const isAdmin = (user) => user.role !== 'requester';
+export const isSuperAdmin = (user) => user.role === 'superadmin';
