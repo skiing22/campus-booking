@@ -4,6 +4,8 @@ import { testOutbox } from '../src/email/send.js';
 import { buildEmail } from '../src/email/template.js';
 import { User } from '../src/models/User.js';
 import { resetDemoData } from '../src/seed/reset.js';
+import { createDailyLimit } from '../src/utils/dailyLimit.js';
+import { Facility } from '../src/models/Facility.js';
 import { app, bookingFor, newFacility, newUser, useTestDb } from './helpers.js';
 
 useTestDb();
@@ -127,5 +129,31 @@ describe('booking emails', () => {
       button: { label: 'Open', url: 'https://example.com' },
     });
     expect(html).not.toMatch(/<img|<b>/);
+  });
+});
+
+describe('demo admin emails', () => {
+  it('go to the site owner, and the app never shows that address', async () => {
+    await resetDemoData();
+    const visitor = request.agent(app);
+    await visitor.post('/api/auth/demo').send({ role: 'requester' }).expect(200);
+    const facility = await Facility.findOne({ name: 'Seminar Hall 2' });
+    const { body } = await visitor
+      .post('/api/bookings')
+      .send(bookingFor(facility.id, '09:00', '11:00'))
+      .expect(201);
+    const owner = { email: 'owner@test.dev' };
+    await emailTo(owner, 'New booking request');
+    await visitor.post(`/api/bookings/${body.booking._id}/cancel`).expect(200);
+    await emailTo(owner, 'A booking was cancelled');
+
+    const res = await visitor.post('/api/auth/demo').send({ role: 'admin' }).expect(200);
+    expect(JSON.stringify(res.body)).not.toContain(owner.email);
+  });
+
+  it('stop at the daily limit and start again after 24 hours', () => {
+    const allowed = createDailyLimit(2);
+    const day = 24 * 60 * 60 * 1000;
+    expect([allowed(0), allowed(1), allowed(2), allowed(day)]).toEqual([true, true, false, true]);
   });
 });

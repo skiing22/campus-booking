@@ -23,6 +23,9 @@ export const config = {
   ).replace(/\/$/, ''),
   brevoApiKey: process.env.BREVO_API_KEY || '',
   emailFrom: process.env.EMAIL_FROM || '',
+  // The demo admin has a made-up address, so its emails go to the site owner.
+  // Set DEMO_ADMIN_EMAIL to use another inbox, or leave it empty to send none.
+  demoAdminEmail: process.env.DEMO_ADMIN_EMAIL ?? process.env.EMAIL_FROM ?? '',
   clientDist: path.resolve(here, '../../client/dist'),
 };
 

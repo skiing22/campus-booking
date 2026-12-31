@@ -1,5 +1,7 @@
 import { config } from '../config.js';
 import { Booking } from '../models/Booking.js';
+import { DEMO_EMAILS } from '../seed/data.js';
+import { createDailyLimit } from '../utils/dailyLimit.js';
 import { formatRange } from '../utils/slots.js';
 import { signToken } from '../utils/tokens.js';
 import { sendEmail } from './send.js';
@@ -12,8 +14,8 @@ const inBackground =
     job(...args).catch((err) => console.error('Email not sent:', err.message));
   };
 
-async function send(user, subject, content) {
-  await sendEmail({ to: user, subject, ...buildEmail({ name: user.name, ...content }) });
+async function send(user, subject, content, email = user.email) {
+  await sendEmail({ to: { name: user.name, email }, subject, ...buildEmail({ name: user.name, ...content }) });
 }
 
 export const sendVerification = inBackground(async (user) => {
@@ -43,7 +45,18 @@ async function load(booking) {
   };
 }
 
-const canGetEmail = (user) => user?.isActive && user.emailVerified;
+// Anyone can book in the public demo, so limit how many emails reach the owner.
+const underDemoLimit = createDailyLimit(30);
+
+/** The address to use for booking emails, or null if this person gets none. */
+function inboxOf(user) {
+  if (!user?.isActive) return null;
+  if (config.demoMode && user.email === DEMO_EMAILS.admin) {
+    return config.demoAdminEmail && underDemoLimit() ? config.demoAdminEmail : null;
+  }
+  return user.emailVerified ? user.email : null;
+}
+
 const myBookings = { label: 'See my bookings', url: `${config.appUrl}/my-bookings` };
 
 /** New request: tell the manager. Confirmed at once: tell the requester. */
@@ -53,41 +66,50 @@ export const notifyBooked = inBackground(async (saved) => {
   const { requester, manager, rows } = data;
 
   if (saved.status === 'approved') {
-    if (!canGetEmail(requester)) return;
-    await send(requester, 'Your booking is confirmed', {
+    const inbox = inboxOf(requester);
+    if (!inbox) return;
+    const content = {
       message: 'Your booking is confirmed. No approval was needed.',
       rows,
       button: myBookings,
-    });
+    };
+    await send(requester, 'Your booking is confirmed', content, inbox);
     return;
   }
-  if (!canGetEmail(manager)) return;
-  await send(manager, 'New booking request', {
+  const inbox = inboxOf(manager);
+  if (!inbox) return;
+  const content = {
     message: 'A new request is waiting for your decision.',
     rows: [...rows, ['Requested by', requester.name], ['People', saved.attendees], ['Note', saved.notes]],
     button: { label: 'Open approvals', url: `${config.appUrl}/approvals` },
-  });
+  };
+  await send(manager, 'New booking request', content, inbox);
 });
 
 export const notifyDecision = inBackground(async (saved) => {
   const data = await load(saved);
-  if (!data || !canGetEmail(data.requester)) return;
+  const inbox = inboxOf(data?.requester);
+  if (!inbox) return;
   const approved = saved.status === 'approved';
-  await send(data.requester, approved ? 'Your booking is approved' : 'Your booking was not approved', {
+  const subject = approved ? 'Your booking is approved' : 'Your booking was not approved';
+  const content = {
     message: approved
       ? 'Good news! Your booking request is approved.'
       : 'Sorry, your booking request was not approved.',
     rows: [...data.rows, [approved ? 'Note' : 'Reason', saved.decisionNote]],
     button: myBookings,
-  });
+  };
+  await send(data.requester, subject, content, inbox);
 });
 
 export const notifyCancelled = inBackground(async (saved) => {
   const data = await load(saved);
-  if (!data || !canGetEmail(data.manager)) return;
-  await send(data.manager, 'A booking was cancelled', {
+  const inbox = inboxOf(data?.manager);
+  if (!inbox) return;
+  const content = {
     message: 'The requester cancelled this booking, so the time is free again.',
     rows: [...data.rows, ['Cancelled by', data.requester.name]],
     button: { label: 'Open the calendar', url: `${config.appUrl}/calendar` },
-  });
+  };
+  await send(data.manager, 'A booking was cancelled', content, inbox);
 });
