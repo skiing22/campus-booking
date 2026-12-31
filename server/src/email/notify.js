@@ -31,12 +31,12 @@ export const sendVerification = inBackground(async (user) => {
 async function load(booking) {
   const full = await Booking.findById(booking.id)
     .populate('user')
-    .populate({ path: 'facility', populate: 'manager' });
+    .populate({ path: 'facility', populate: 'managers' });
   if (!full?.user || !full.facility) return null;
   return {
     booking: full,
     requester: full.user,
-    manager: full.facility.manager,
+    managers: full.facility.managers,
     rows: [
       ['Event', full.purpose],
       ['Place', [full.facility.name, full.facility.building, full.facility.room].filter(Boolean).join(', ')],
@@ -45,25 +45,37 @@ async function load(booking) {
   };
 }
 
-// Anyone can book in the public demo, so limit how many emails reach the owner.
+// Anyone can book in the public demo, so limit how many emails reach one inbox.
 const underDemoLimit = createDailyLimit(30);
 
 /** The address to use for booking emails, or null if this person gets none. */
 function inboxOf(user) {
   if (!user?.isActive) return null;
-  if (config.demoMode && user.email === DEMO_EMAILS.admin) {
-    return config.demoAdminEmail && underDemoLimit() ? config.demoAdminEmail : null;
-  }
-  return user.emailVerified ? user.email : null;
+  const isDemoAdmin = config.demoMode && user.email === DEMO_EMAILS.admin;
+  const inbox = isDemoAdmin ? config.demoAdminEmail : user.emailVerified && user.email;
+  if (!inbox || (config.demoMode && !underDemoLimit(inbox))) return null;
+  return inbox;
+}
+
+/** Sends the same news to each admin of a facility. One failure does not stop the rest. */
+async function sendToManagers(managers, subject, content) {
+  const results = await Promise.allSettled(
+    managers.map(async (manager) => {
+      const inbox = inboxOf(manager);
+      if (inbox) await send(manager, subject, content, inbox);
+    }),
+  );
+  const failed = results.find((result) => result.status === 'rejected');
+  if (failed) throw failed.reason;
 }
 
 const myBookings = { label: 'See my bookings', url: `${config.appUrl}/my-bookings` };
 
-/** New request: tell the manager. Confirmed at once: tell the requester. */
+/** New request: tell the facility's admins. Confirmed at once: tell the requester. */
 export const notifyBooked = inBackground(async (saved) => {
   const data = await load(saved);
   if (!data) return;
-  const { requester, manager, rows } = data;
+  const { requester, managers, rows } = data;
 
   if (saved.status === 'approved') {
     const inbox = inboxOf(requester);
@@ -76,14 +88,12 @@ export const notifyBooked = inBackground(async (saved) => {
     await send(requester, 'Your booking is confirmed', content, inbox);
     return;
   }
-  const inbox = inboxOf(manager);
-  if (!inbox) return;
   const content = {
     message: 'A new request is waiting for your decision.',
     rows: [...rows, ['Requested by', requester.name], ['People', saved.attendees], ['Note', saved.notes]],
     button: { label: 'Open approvals', url: `${config.appUrl}/approvals` },
   };
-  await send(manager, 'New booking request', content, inbox);
+  await sendToManagers(managers, 'New booking request', content);
 });
 
 export const notifyDecision = inBackground(async (saved) => {
@@ -104,12 +114,11 @@ export const notifyDecision = inBackground(async (saved) => {
 
 export const notifyCancelled = inBackground(async (saved) => {
   const data = await load(saved);
-  const inbox = inboxOf(data?.manager);
-  if (!inbox) return;
+  if (!data) return;
   const content = {
     message: 'The requester cancelled this booking, so the time is free again.',
     rows: [...data.rows, ['Cancelled by', data.requester.name]],
     button: { label: 'Open the calendar', url: `${config.appUrl}/calendar` },
   };
-  await send(data.manager, 'A booking was cancelled', content, inbox);
+  await sendToManagers(data.managers, 'A booking was cancelled', content);
 });

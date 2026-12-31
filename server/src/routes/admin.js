@@ -3,6 +3,7 @@ import { requireAdmin } from '../middleware/auth.js';
 import { writeLimit } from '../middleware/rateLimit.js';
 import { validate } from '../middleware/validate.js';
 import { Facility } from '../models/Facility.js';
+import { managedBy } from '../services/managedBy.js';
 import { countForAdmin, decideBooking, listForAdmin } from '../services/bookingService.js';
 import { AppError } from '../utils/AppError.js';
 import {
@@ -55,14 +56,18 @@ router.post(
 );
 
 router.get('/facilities', async (req, res) => {
-  const facilities = await Facility.find({ manager: req.user.id }).sort({ name: 1 }).lean();
+  const facilities = await Facility.find(managedBy(req.user))
+    .populate('managers', 'name')
+    .sort({ name: 1 })
+    .lean();
   res.json({ facilities });
 });
 
 router.post('/facilities', writeLimit, validate('body', createFacilityBody), async (req, res) => {
-  const facility = await Facility.create({ ...req.valid.body, manager: req.user.id }).catch(
-    nameTaken,
-  );
+  const facility = await Facility.create({
+    ...req.valid.body,
+    managers: [req.user.id],
+  }).catch(nameTaken);
   res.status(201).json({ facility });
 });
 
@@ -72,7 +77,7 @@ router.patch(
   validate('params', idParams),
   validate('body', updateFacilityBody),
   async (req, res) => {
-    const facility = await Facility.findOne({ _id: req.valid.params.id, manager: req.user.id });
+    const facility = await Facility.findOne({ _id: req.valid.params.id, ...managedBy(req.user) });
     if (!facility) throw new AppError(404, 'NOT_FOUND', 'Facility not found');
     facility.set(req.valid.body);
     if (facility.closesAt <= facility.opensAt) {

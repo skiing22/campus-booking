@@ -37,6 +37,16 @@ export function requireUser(req, res, next) {
 
 export function requireAdmin(req, res, next) {
   if (!req.user) throw new AppError(401, 'NOT_LOGGED_IN', 'Please log in first');
-  if (req.user.role !== 'admin') throw new AppError(403, 'ADMIN_ONLY', 'Only admins can do this');
+  if (!['admin', 'superadmin'].includes(req.user.role)) {
+    throw new AppError(403, 'ADMIN_ONLY', 'Only admins can do this');
+  }
+  next();
+}
+
+export function requireSuperAdmin(req, res, next) {
+  if (!req.user) throw new AppError(401, 'NOT_LOGGED_IN', 'Please log in first');
+  if (req.user.role !== 'superadmin') {
+    throw new AppError(403, 'SUPER_ADMIN_ONLY', 'Only a super admin can do this');
+  }
   next();
 }

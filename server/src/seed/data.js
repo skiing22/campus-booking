@@ -1,16 +1,19 @@
 export const DEMO_EMAILS = {
   requester: 'student@demo.campus',
   admin: 'admin@demo.campus',
+  superadmin: 'super@demo.campus',
 };
 
 export const people = [
   { key: 'student', name: 'Demo Student', email: DEMO_EMAILS.requester, role: 'requester', department: 'Computer Science' },
   { key: 'admin', name: 'Demo Admin', email: DEMO_EMAILS.admin, role: 'admin', department: 'Facilities Office' },
+  { key: 'super', name: 'Demo Super Admin', email: DEMO_EMAILS.superadmin, role: 'superadmin', department: 'Administration' },
+  { key: 'priya', name: 'Priya Nair', email: 'priya@demo.campus', role: 'admin', department: 'Student Affairs' },
   { key: 'asha', name: 'Asha Menon', email: 'asha@demo.campus', role: 'requester', department: 'Electronics' },
   { key: 'rahul', name: 'Rahul Verma', email: 'rahul@demo.campus', role: 'requester', department: 'Cultural Club' },
 ];
 
-const defaults = { opensAt: '08:00', closesAt: '20:00', requiresApproval: true };
+const defaults = { opensAt: '08:00', closesAt: '20:00', requiresApproval: true, managers: ['admin'] };
 
 export const facilities = [
   { ...defaults, name: 'Main Auditorium', type: 'auditorium', building: 'Administrative Block', room: 'A-101', capacity: 500, amenities: ['Air Conditioning', 'Stage', 'Green Room'], equipment: ['Projector', 'Microphone', 'Speakers'], description: 'Large auditorium for conferences, talks and cultural events.' },
@@ -19,8 +22,8 @@ export const facilities = [
   { ...defaults, name: 'Conference Room A', type: 'conference_room', building: 'Academic Block', room: 'B-201', capacity: 30, amenities: ['Air Conditioning', 'Whiteboard', 'WiFi'], equipment: ['TV Screen', 'Conference Phone'], description: 'Meeting room with video calling.' },
   { ...defaults, name: 'Discussion Room', type: 'conference_room', building: 'Central Library', room: 'L-12', capacity: 10, requiresApproval: false, amenities: ['Whiteboard', 'WiFi'], equipment: ['TV Screen'], description: 'Small room for group study. Confirmed at once, no approval needed.' },
   { ...defaults, name: 'Computer Lab', type: 'laboratory', building: 'IT Complex', room: 'T-301', capacity: 60, amenities: ['Air Conditioning', 'WiFi', '60 PCs'], equipment: ['Projector'], description: 'Lab for coding contests and hands-on sessions.' },
-  { ...defaults, name: 'Sports Ground', type: 'sports_ground', building: 'Sports Complex', room: 'Field 1', capacity: 200, opensAt: '06:00', closesAt: '21:00', amenities: ['Floodlights', 'Changing Rooms'], equipment: ['Football Goals', 'Cricket Kit'], description: 'Open ground for matches and practice.' },
-  { ...defaults, name: 'Open Air Theatre', type: 'other', building: 'Student Centre', room: 'Outdoor', capacity: 800, opensAt: '10:00', closesAt: '22:00', amenities: ['Stage', 'Floodlights'], equipment: ['Speakers', 'Microphone'], description: 'Outdoor stage for fests and music nights.' },
+  { ...defaults, name: 'Sports Ground', type: 'sports_ground', building: 'Sports Complex', room: 'Field 1', capacity: 200, managers: ['admin', 'priya'], opensAt: '06:00', closesAt: '21:00', amenities: ['Floodlights', 'Changing Rooms'], equipment: ['Football Goals', 'Cricket Kit'], description: 'Open ground for matches and practice.' },
+  { ...defaults, name: 'Open Air Theatre', type: 'other', building: 'Student Centre', room: 'Outdoor', capacity: 800, managers: ['admin', 'priya'], opensAt: '10:00', closesAt: '22:00', amenities: ['Stage', 'Floodlights'], equipment: ['Speakers', 'Microphone'], description: 'Outdoor stage for fests and music nights.' },
 ];
 
 // inDays counts from today, so the demo never looks old.

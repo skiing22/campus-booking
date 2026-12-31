@@ -23,7 +23,12 @@ const facilitySchema = new mongoose.Schema(
     opensAt: { type: String, required: true },
     closesAt: { type: String, required: true },
     requiresApproval: { type: Boolean, default: true },
-    manager: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    // Any one of these admins can decide on a booking
+    managers: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+      validate: [(list) => list.length > 0, 'A facility needs at least one admin'],
+      index: true,
+    },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true },

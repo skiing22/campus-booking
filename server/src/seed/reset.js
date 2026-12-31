@@ -20,7 +20,10 @@ export async function resetDemoData() {
 
   const places = {};
   for (const facility of facilities) {
-    places[facility.name] = await Facility.create({ ...facility, manager: users.admin.id });
+    places[facility.name] = await Facility.create({
+      ...facility,
+      managers: facility.managers.map((key) => users[key].id),
+    });
   }
 
   const today = toDay(new Date());

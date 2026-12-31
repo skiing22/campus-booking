@@ -13,7 +13,7 @@ router.use(requireUser);
 const MAX_RANGE_DAYS = 42; // six calendar weeks
 
 router.get('/facilities', async (req, res) => {
-  const facilities = await Facility.find({ isActive: true }).sort({ name: 1 }).lean();
+  const facilities = await Facility.find({ isActive: true }).select('-managers').sort({ name: 1 }).lean();
   res.json({ facilities });
 });
 

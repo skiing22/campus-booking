@@ -11,6 +11,7 @@ import authRoutes from './routes/auth.js';
 import facilityRoutes from './routes/facilities.js';
 import bookingRoutes from './routes/bookings.js';
 import adminRoutes from './routes/admin.js';
+import superRoutes from './routes/super.js';
 
 export function createApp() {
   const app = express();
@@ -27,6 +28,7 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/bookings', bookingRoutes);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/super', superRoutes);
   app.use('/api', facilityRoutes);
   app.use('/api', notFound);
 

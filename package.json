@@ -16,6 +16,7 @@
     "start": "npm start -w server",
     "seed": "npm run seed -w server",
     "make-admin": "npm run make-admin -w server --",
+    "make-super-admin": "npm run make-super-admin -w server --",
     "test": "npm test -w server",
     "lint": "eslint ."
   },

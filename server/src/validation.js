@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { FACILITY_TYPES } from './models/Facility.js';
+import { ROLES } from './models/User.js';
 import { EVENT_TYPES, STATUSES } from './models/Booking.js';
 import { isRealDay } from './utils/slots.js';
 
@@ -35,7 +36,7 @@ export const loginBody = z.object({
 
 export const verifyEmailBody = z.object({ token: z.string().min(1).max(1000) });
 
-export const demoBody = z.object({ role: z.enum(['requester', 'admin']) });
+export const demoBody = z.object({ role: z.enum(ROLES) });
 
 const facilityFields = z.object({
   name: requiredText(80, 'Name'),
@@ -88,3 +89,13 @@ export const createBookingBody = z.object({
 export const adminBookingsQuery = z.object({ status: z.enum(STATUSES).default('pending') });
 export const approveBody = z.object({ note: text(200).default('') });
 export const rejectBody = z.object({ note: requiredText(200, 'Reason') });
+
+export const usersQuery = z.object({ search: text(60).default('') });
+// "superadmin" is not in this list: it can only be given from the command line.
+export const updateUserBody = z
+  .object({ role: z.enum(['requester', 'admin']), isActive: z.boolean() })
+  .partial()
+  .refine((body) => Object.keys(body).length > 0, 'Nothing to change');
+export const managersBody = z.object({
+  managers: z.array(id).min(1, 'Choose at least one admin').max(10),
+});

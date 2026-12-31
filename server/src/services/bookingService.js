@@ -2,6 +2,7 @@ import { Booking } from '../models/Booking.js';
 import { Facility } from '../models/Facility.js';
 import { notifyBooked, notifyCancelled, notifyDecision } from '../email/notify.js';
 import { AppError } from '../utils/AppError.js';
+import { managedBy } from './managedBy.js';
 import { addDays, buildSlots, toDate, toDay } from '../utils/slots.js';
 
 const MAX_HOURS = 8;
@@ -97,7 +98,7 @@ export async function cancelBooking(user, bookingId) {
   throw new AppError(409, 'CANNOT_CANCEL', 'This booking can no longer be cancelled');
 }
 
-const managedIds = (admin) => Facility.find({ manager: admin.id }).distinct('_id');
+const managedIds = (admin) => Facility.find(managedBy(admin)).distinct('_id');
 
 // A request nobody answered before it started is no longer waiting.
 const stillWaiting = () => ({ status: 'pending', start: { $gt: new Date() } });
@@ -110,6 +111,7 @@ export async function listForAdmin(admin, status) {
     .populate('facility', 'name building room type')
     // No email address here: in the public demo, anyone can open the admin pages.
     .populate('user', 'name department')
+    .populate('decidedBy', 'name')
     .sort(status === 'pending' ? { start: 1 } : { start: -1 })
     .limit(100)
     .lean();

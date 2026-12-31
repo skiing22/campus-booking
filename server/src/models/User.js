@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
 
+export const ROLES = ['requester', 'admin', 'superadmin'];
+
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
@@ -7,7 +9,7 @@ const userSchema = new mongoose.Schema(
     // Booking emails go only to addresses whose owner clicked the link we sent
     emailVerified: { type: Boolean, default: false },
     passwordHash: { type: String, required: true, select: false },
-    role: { type: String, enum: ['requester', 'admin'], default: 'requester' },
+    role: { type: String, enum: ROLES, default: 'requester' },
     department: { type: String, trim: true, default: '' },
     isActive: { type: Boolean, default: true },
   },
