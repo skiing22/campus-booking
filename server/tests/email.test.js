@@ -154,6 +154,7 @@ describe('demo admin emails', () => {
   it('stop at the daily limit and start again after 24 hours', () => {
     const allowed = createDailyLimit(2);
     const day = 24 * 60 * 60 * 1000;
-    expect([allowed(0), allowed(1), allowed(2), allowed(day)]).toEqual([true, true, false, true]);
+    const results = [allowed('a', 0), allowed('a', 1), allowed('a', 2), allowed('b', 2), allowed('a', day)];
+    expect(results).toEqual([true, true, false, true, true]);
   });
 });

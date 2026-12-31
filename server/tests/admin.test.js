@@ -83,9 +83,9 @@ describe('managing facilities', () => {
     const other = await newUser('admin');
     const res = await admin.agent
       .post('/api/admin/facilities')
-      .send({ ...facility, manager: other.id })
+      .send({ ...facility, managers: [other.id] })
       .expect(201);
-    expect(res.body.facility.manager).toBe(admin.id);
+    expect(res.body.facility.managers).toEqual([admin.id]);
   });
 
   it('refuses a repeated name and wrong hours', async () => {

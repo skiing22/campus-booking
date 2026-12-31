@@ -52,7 +52,7 @@ export async function newFacility(manager, changes = {}) {
     equipment: ['Projector'],
     opensAt: '08:00',
     closesAt: '20:00',
-    manager: manager.id,
+    managers: [manager.id],
     ...changes,
   });
   return facility.id;
