@@ -2,6 +2,8 @@
 
 A MERN app for booking campus halls, labs and grounds. Students request a time, admins approve it, and **the same slot can never be booked twice**, even when many people click at the same moment.
 
+**[Open the live demo](https://campus-booking-h8eb.onrender.com)** and click "Try as student" or "Try as admin". It runs on a free server that sleeps when idle, so the first load can take about a minute.
+
 ![Booking page with half-hour slots](docs/book.png)
 
 ## The hard part: no double bookings
