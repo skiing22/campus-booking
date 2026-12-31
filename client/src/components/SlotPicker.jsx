@@ -31,7 +31,7 @@ export function SlotPicker({ facility, day, busy, value, onChange }) {
 
   return (
     <div>
-      <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6" role="group" aria-label="Time slots">
+      <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6 md:grid-cols-4 xl:grid-cols-6" role="group" aria-label="Time slots">
         {halfHours(facility.opensAt, facility.closesAt).map((time) => {
           const isChosen = chosen.includes(time);
           return (
