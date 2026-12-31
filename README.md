@@ -30,7 +30,7 @@ A test sends 50 overlapping requests at once and checks that exactly one is save
 ## Features
 
 - Student: see busy times, request a booking, follow its status, cancel it
-- Admin: approve or reject requests, add and edit the facilities they manage
+- Admin: approve or reject requests, add and edit the facilities they manage. Each facility has one admin, and one admin can manage many
 - Emails for new requests, approvals, rejections and cancellations
 - Calendar for all facilities that shows busy times but not who booked them
 - One-click demo login for both roles
@@ -73,6 +73,8 @@ Security choices:
 | Cancelled | Manager of the facility |
 
 Emails are sent after the booking is saved and in the background, so a slow or broken email service never blocks a booking. They go through the Brevo web API because many free hosts block the normal email (SMTP) ports.
+
+In demo mode, the demo admin has a made-up address, so its emails go to the site owner instead (`EMAIL_FROM`, or `DEMO_ADMIN_EMAIL` if set). At most 30 are sent a day.
 
 Without a `BREVO_API_KEY`, emails are printed in the terminal, so you can try the whole flow on your computer.
 
