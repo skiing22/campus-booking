@@ -105,7 +105,7 @@ npm run dev
 
 Open http://localhost:3000 and use a demo button.
 
-> With `DEMO_MODE=true`, all data is deleted and sample data is loaded each time the server starts. Set it to `false` to keep your data.
+> With `DEMO_MODE=true`, all data is deleted and sample data is loaded each time the server starts, and every night. Set it to `false` to keep your data.
 
 | Command | What it does |
 | --- | --- |
